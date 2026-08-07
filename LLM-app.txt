@@ -1,0 +1,14 @@
+chatgpt.com            <------
+    |                        |
+1. send query to     2. send response to
+    |                        ^
+GPT LLM/Model   ----->       |
+
+
+our app                <------
+    |                        |
+1. send query to     2. send response to
+    |                        ^
+Gemini LLM/Model   ----->    |
+
+
