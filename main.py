@@ -1,16 +1,47 @@
-# This is a sample Python script.
+import requests
+from send_email import send_email
+from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+import os
 
-# Press ⌃F5 to execute it or replace it with your code.
-# Press Double ⇧ to search everywhere for classes, files, tool windows, actions, and settings.
+load_dotenv()
 
+api_key = os.getenv("NEWS_API_KEY")
+url = (
+    "https://newsapi.org/v2//top-headlines?"
+    f"category=business&"
+    "language=en&"
+    "pageSize=8&"
+    "sortBy-publishedAt&apiKey=" + api_key
+)
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press F9 to toggle the breakpoint.
+# Make request
+request = requests.get(url)
 
+# Get a dictionary with data
+content = request.json()
+articles = content["articles"]
+print(articles)
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+# AI summarizing the news
+model = init_chat_model(
+    model="gemini-3-flash-preview",
+    model_provider="google-genai",
+    api_key=os.getenv("GOOGLE_API_KEY")
+)
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+prompt = f"""
+You're a news summarizer. 
+Write a short paragraph analyzing those news.
+Add another paragraph to tell me 
+how they affect the stock market.
+Here are the news articles: 
+{articles}
+"""
+
+response = model.invoke(prompt)
+response_str = response.content[0]['text']
+
+body = "Subject: News Summary\n\n" + response_str + "\n\n"
+body = body.encode("utf-8")
+send_email(message=body)
