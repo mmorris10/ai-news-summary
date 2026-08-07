@@ -1,0 +1,8 @@
+News Summarizer
+
+Old Application
+url input -> news API request -> latest news in dictionry -> sent to email
+
+New Application
+url input -> news API request -> latest news in dictionary -> send news to LLM
+ -> save in str=summarized news -> send to email
